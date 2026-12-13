@@ -5,7 +5,8 @@ from .views import (
     UserView,
     NoteView,
     SettingView,
-    login_view
+    login_view,
+    register,
 )
 
 api_route = DefaultRouter()
@@ -20,3 +21,11 @@ urlpatterns = [
     path('login/',login_view),
     path('', include(api_route.urls)),
 ]
+
+# Commented URL path uses serializers when registering
+
+# urlpatterns.append(path('register/',UserView.as_view({'post':'create'})))
+
+# Used URL path uses custom function that doesn't hash passwords
+
+urlpatterns.append(path('register/',register))

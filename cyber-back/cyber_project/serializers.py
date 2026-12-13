@@ -6,6 +6,7 @@ class NoteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Note
         fields = '__all__'
+        read_only_fields = ["user"]
 
 class SettingsSerializer(serializers.ModelSerializer):
     class Meta:
@@ -24,8 +25,6 @@ class UserSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Username and password are required.")
         user = User.objects.create(**validated_data)
 
-
-        # Not using hashing for passwords
         user.set_password(validated_data['password'])
         user.save()
 

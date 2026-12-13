@@ -26,7 +26,7 @@ from .serializers import (
 @csrf_exempt
 @require_POST
 @api_view(["POST"])
-@authentication_classes([]) 
+@authentication_classes([])
 @permission_classes([AllowAny])
 def login_view(request: Request):
     print(request.body)
@@ -35,6 +35,9 @@ def login_view(request: Request):
     username = data.get('username')
     password = data.get('password')
 
+    # Commented code uses django authentications methods
+    # code doesn't work if passwords are stored in plain text
+    #
     # user = authenticate(username=username, password=password)
     # if user:
     #     login(request, user)
@@ -42,9 +45,11 @@ def login_view(request: Request):
     #         'id': user.id,
     #         'username': user.username
     #     }, status=200)
-    
-    print("failed authentication step")
-    
+    #
+
+    # Following code works with passwords stored in plain text
+    # and fails with hashed ones
+
     user = User.objects.filter(username=username).first()
     if not user:
         return JsonResponse({"error": "User not found"}, status=401)
@@ -59,6 +64,29 @@ def login_view(request: Request):
     }, status=200)
 
 
+
+
+@csrf_exempt
+@require_POST
+def register(request: Request):
+
+    # Unsafe way to handle registrations
+    
+    print(request.body)
+    data = json.loads(request.body or "{}")
+    if not User.objects.filter(username=data.get('username')).first():
+        user = User.objects.create(**data)
+        user.settings = Settings.objects.create(user=user)
+
+        return JsonResponse({
+            "id": user.id,
+            "username": user.username
+        }, status=200)
+    return JsonResponse({
+        "error": "Username taken"
+    }, status=400)
+
+
 class UserView(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
@@ -68,6 +96,21 @@ class NoteView(viewsets.ModelViewSet):
     queryset = Note.objects.all()
     serializer_class = NoteSerializer
 
+    def update(self, request, *args, **kwargs):
+        # note = self.get_object()
+        
+        print("making update")
+        print(request.user)
+
+        # This code checks if user making changes is same as who made the note  
+        #
+        # if not note.user_id != request.user.id:
+        #    return Response({"error": "Forbidden"}, status=403)
+        
+        return super().update(request, *args, **kwargs)
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user)
 
 class SettingView(viewsets.ModelViewSet):
     queryset = Settings.objects.all()
