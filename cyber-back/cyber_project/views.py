@@ -1,11 +1,16 @@
 from django.contrib.auth import authenticate, login
 from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+from django.http import JsonResponse
 
 from rest_framework import viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes, authentication_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.request import Request
-from rest_framework.decorators import api_view
+
+import json
+
 from .models import (
     User,
     Note,
@@ -17,27 +22,52 @@ from .serializers import (
     SettingsSerializer
 )
 
+
 @csrf_exempt
+@require_POST
 @api_view(["POST"])
-def login_view(request : Request):
-    username = request.data.get('username')
-    password = request.data.get('password')
-    user = authenticate(username=username, password=password)
-    if user:
-        login(request,user)
-        return Response({
-            'id' : user.id,
-            'username': user.username
-            })
-    return Response({"error":"Invalid credentials"},status=401)
+@authentication_classes([]) 
+@permission_classes([AllowAny])
+def login_view(request: Request):
+    print(request.body)
+    data = json.loads(request.body or "{}")
+
+    username = data.get('username')
+    password = data.get('password')
+
+    # user = authenticate(username=username, password=password)
+    # if user:
+    #     login(request, user)
+    #     return Response({
+    #         'id': user.id,
+    #         'username': user.username
+    #     }, status=200)
+    
+    print("failed authentication step")
+    
+    user = User.objects.filter(username=username).first()
+    if not user:
+        return JsonResponse({"error": "User not found"}, status=401)
+
+    if not user.password == password:
+        return JsonResponse({"error": "Invalid credentials"}, status=401)
+
+    login(request, user)
+    return JsonResponse({
+        "id": user.id,
+        "username": user.username
+    }, status=200)
+
 
 class UserView(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
 
+
 class NoteView(viewsets.ModelViewSet):
     queryset = Note.objects.all()
     serializer_class = NoteSerializer
+
 
 class SettingView(viewsets.ModelViewSet):
     queryset = Settings.objects.all()

@@ -1,3 +1,4 @@
+
 from rest_framework import serializers
 from .models import ( User, Settings, Note)
 
@@ -25,7 +26,7 @@ class UserSerializer(serializers.ModelSerializer):
 
 
         # Not using hashing for passwords
-        # user.set_password(validated_data['password'])
+        user.set_password(validated_data['password'])
         user.save()
 
         Settings.objects.create(user=user)
