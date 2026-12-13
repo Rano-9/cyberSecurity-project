@@ -20,12 +20,9 @@ from .serializers import (
 @csrf_exempt
 @api_view(["POST"])
 def login_view(request : Request):
-    print(request)
     username = request.data.get('username')
     password = request.data.get('password')
-    print((username,password))
     user = authenticate(username=username, password=password)
-    print(user)
     if user:
         login(request,user)
         return Response({

@@ -22,7 +22,10 @@ class UserSerializer(serializers.ModelSerializer):
         if not validated_data.get('username') or not validated_data.get('password'):
             raise serializers.ValidationError("Username and password are required.")
         user = User.objects.create(**validated_data)
-        user.set_password(validated_data['password'])
+
+
+        # Not using hashing for passwords
+        # user.set_password(validated_data['password'])
         user.save()
 
         Settings.objects.create(user=user)
