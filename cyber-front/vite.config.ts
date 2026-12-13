@@ -6,14 +6,15 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "")
   return {
     build: {
-      outDir: '../cyber-back/cyber_project/static/dist',
+      outDir: '../cyber-back/cyber_project/static',
       emptyOutDir: true,
       rollupOptions: {
-        input: ['./src/main.tsx', 'index.html'],
+        input: ['./src/main.tsx', '/index.html'],
       },
     },
+
     plugins: [react()],
-    base: '/',
+    base: '/static/',
     server: {
       allowedHosts: ["frontend"],
       proxy: {

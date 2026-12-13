@@ -4,12 +4,32 @@ type RequestOptions = RequestInit & {
   json?: unknown
 }
 
+function getCookie(name: string): string | null {
+  const match = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith(`${name}=`))
+
+  if (!match) return null
+  return decodeURIComponent(match.split('=')[1] ?? '')
+}
+
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const headers = new Headers(options.headers)
+  const method = (options.method ?? 'GET').toUpperCase()
+  const isUnsafeMethod = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+
 
   if (options.json !== undefined) {
     headers.set('Content-Type', 'application/json')
   }
+
+  if (isUnsafeMethod) {
+    const csrfToken = getCookie('csrftoken')
+    if (csrfToken) {
+      headers.set('X-CSRFToken', csrfToken)
+    }
+  }
+
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,

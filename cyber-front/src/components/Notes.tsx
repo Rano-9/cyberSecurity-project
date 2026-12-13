@@ -1,7 +1,8 @@
 import { useEffect, useState, type SubmitEvent } from "react"
 import type { Note } from "../services/types"
-import { createNote, getNotes } from "../services/notesService"
-import NoteForm from './NoteForm'
+import { createNote, getNotes, updateNote } from "../services/notesService"
+import NoteForm from './forms/NoteForm'
+import NoteObject from "./Note"
 
 interface FormElements extends HTMLFormControlsCollection {
     noteInput: HTMLInputElement
@@ -12,7 +13,7 @@ export interface NoteFormElements extends HTMLFormElement {
     readonly elements: FormElements
 }
 
-const Notes = ()  => {
+const Notes = () => {
     const [notes, setNotes] = useState<Note[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
@@ -47,7 +48,7 @@ const Notes = ()  => {
     const submitPressed = async (event: SubmitEvent<NoteFormElements>) => {
         event.preventDefault()
         const note = event.currentTarget.elements.noteInput.value
-        if (!note) {console.log("returned no text"); return}
+        if (!note) { console.log("returned no text"); return }
 
         const notePublic = event.currentTarget.elements.notePublic.checked
 
@@ -61,7 +62,23 @@ const Notes = ()  => {
         console.log(note, notePublic)
     }
 
-    return ( 
+    const editNote = async (note: Note) => {
+        try {
+            const newNote = await updateNote(note.id, note)
+            const newNotes = notes.map((oldNote) => {
+                if (oldNote.id === newNote.id)
+                    return newNote
+                return oldNote
+            })
+            setNotes(newNotes)
+        }
+
+        catch (err) {
+            console.error(err)
+        }
+    }
+
+    return (
         (<div className="content">
             <div className="col">
                 <h1>Notes</h1>
@@ -74,9 +91,7 @@ const Notes = ()  => {
                                 !note.public ?
                                     null
                                     :
-                                    <li key={note.id}>
-                                        {note.text}
-                                    </li>
+                                    <NoteObject note={note} editNote={editNote}/>
                             ))}
                         </ul>
                     ) : (
@@ -86,7 +101,7 @@ const Notes = ()  => {
             </div>
             <div className="col">
                 <h2>Actions</h2>
-                <NoteForm submitPressed={submitPressed}/>
+                <NoteForm submitPressed={submitPressed} />
             </div>
         </div>)
     )

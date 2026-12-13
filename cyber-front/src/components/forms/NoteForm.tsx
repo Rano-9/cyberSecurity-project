@@ -1,4 +1,4 @@
-import { type NoteFormElements } from './Notes'
+import { type NoteFormElements } from '../Notes'
 import { type SubmitEvent } from 'react'
 
 interface NoteFormProps {
