@@ -2,7 +2,7 @@ import { request } from './api'
 import type { Note } from './types'
 
 type NotePayload = {
-  user?: number | null
+  user?: string | null
   text: string
   public?: boolean
 }

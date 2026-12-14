@@ -3,10 +3,11 @@ from rest_framework import serializers
 from .models import ( User, Settings, Note)
 
 class NoteSerializer(serializers.ModelSerializer):
+    user = serializers.CharField(source='user.username', read_only=True)
+
     class Meta:
         model = Note
         fields = '__all__'
-        read_only_fields = ["user"]
 
 class SettingsSerializer(serializers.ModelSerializer):
     class Meta:

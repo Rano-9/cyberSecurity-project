@@ -1,11 +1,13 @@
+from django.db import connection
 from django.contrib.auth import authenticate, login, logout
+from django.db.models import Q
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.http import HttpResponse, JsonResponse
 
 from rest_framework import viewsets
 from rest_framework.decorators import action, api_view, permission_classes, authentication_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import SAFE_METHODS, AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.request import Request
 
@@ -22,18 +24,20 @@ from .serializers import (
     SettingsSerializer
 )
 
+
 @csrf_exempt
 def me(request: Request):
     if not request.user or not request.user.is_authenticated:
-        return JsonResponse({"status":"anonymous"},status=200)
+        return JsonResponse({"status": "anonymous"}, status=200)
     user_data = UserSerializer(request.user).data
-    return JsonResponse({"status":"authenticated","user":user_data},status=200)
-    
+    return JsonResponse({"status": "authenticated", "user": user_data}, status=200)
+
+
 def logout_user(request: Request):
     if request.user.is_authenticated:
         logout(request)
     return HttpResponse(status=204)
-        
+
 
 @csrf_exempt
 @require_POST
@@ -67,9 +71,7 @@ def login_view(request: Request):
         return JsonResponse({"error": "Invalid credentials"}, status=401)
 
     login(request, user)
-    return JsonResponse({"message":"logged in"},status=200)
-
-
+    return JsonResponse({"message": "logged in"}, status=200)
 
 
 @csrf_exempt
@@ -83,13 +85,12 @@ def register(request: Request):
     if not User.objects.filter(username=data.get('username')).first():
         user = User.objects.create(**data)
         user.settings = Settings.objects.create(user=user)
-
+        login(request, user)
         return JsonResponse({
-            "id": user.id,
-            "username": user.username
-        }, status=200)
+            "message": "Success"}, status=200)
+
     return JsonResponse({
-        "error": "Username taken"
+        "message": "Username taken"
     }, status=400)
 
 
@@ -102,21 +103,44 @@ class NoteView(viewsets.ModelViewSet):
     queryset = Note.objects.all()
     serializer_class = NoteSerializer
 
+    def get_queryset(self):
+        if self.request.method in SAFE_METHODS:
+            if self.request.user.id:
+                return Note.objects.filter(
+                    Q(user=self.request.user ) | Q(public=True)
+                )
+            else:
+                return Note.objects.filter(
+                     Q(public=True)
+                )
+        return Note.objects.filter(user=self.request.user)
+
     def update(self, request, *args, **kwargs):
         # note = self.get_object()
-        
+
         print("making update")
         print(request.user)
 
-        # This code checks if user making changes is same as who made the note  
+        # This code checks if user making changes is same as who made the note
         #
         # if not note.user_id != request.user.id:
         #    return Response({"error": "Forbidden"}, status=403)
-        
+
         return super().update(request, *args, **kwargs)
 
-    def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+    def create(self, request: Request, *args, **kwargs):
+        data = request.data.get("text") or "" 
+        public = request.data.get('public') or 1
+        with connection.cursor() as cursor:
+            user = None
+            if request.user.id:
+                user = request.user.id
+            cursor.execute("INSERT INTO Cyber_project_note (public,text,user_id) VALUES (%s,%s,%s);",[public,data,user],)
+            notes = cursor.execute(
+                f"SELECT * FROM cyber_project_note WHERE text = '{data}';").fetchall()
+        note_js = json.dumps(notes)
+        return JsonResponse(note_js, status=200, safe=False)
+
 
 class SettingView(viewsets.ModelViewSet):
     queryset = Settings.objects.all()

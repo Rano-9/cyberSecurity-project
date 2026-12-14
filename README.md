@@ -2,9 +2,10 @@
 
 Following codebase includes following vulnerabilities
 
-    1. Registering doesn't hash passwords
-    2. No authentication checks on note edits
-
+    1. Registering doesn't hash passwords (Cryptographic_Failure)
+    2. No authentication checks on note edits (Broken_Access_Control)
+    3. No sanitazation on adding notes (Injection)
+    
 
 ### Running project
 

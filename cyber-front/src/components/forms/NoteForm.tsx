@@ -1,3 +1,4 @@
+import { useAuthContext } from '../../services/context'
 import { type NoteFormElements } from '../Notes'
 import { type SubmitEvent } from 'react'
 
@@ -7,7 +8,12 @@ interface NoteFormProps {
 
 const NoteForm = ({
     submitPressed,
-}: NoteFormProps) => (
+}: NoteFormProps) => {
+    const { authState } = useAuthContext()
+    
+    if (authState.data.status != "authenticated") return null
+
+    return(
     <div className='action'>
         <h3>Create Note</h3>
         <form onSubmit={submitPressed}>
@@ -16,5 +22,5 @@ const NoteForm = ({
             <button type="submit">Create note</button>
         </form>
     </div>
-)
+)}
 export default NoteForm

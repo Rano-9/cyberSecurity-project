@@ -73,6 +73,13 @@ main {
   }
 }
 
+p.note-text {
+  color: black;
+}
+
+p.note-author {
+  color: black;
+}
 
 
 footer {

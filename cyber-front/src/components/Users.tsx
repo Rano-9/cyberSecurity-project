@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { getUsers } from '../services/userService'
 import type { User } from '../services/types'
 import LoginForm from './forms/LoginForm'
+import RegisterForm from './forms/RegisterForm'
 
 const Users = () => {
   const [users, setUsers] = useState<User[]>([])
@@ -59,6 +60,7 @@ const Users = () => {
       <div className="col">
         <h2>Actions</h2>
         <LoginForm/>
+        <RegisterForm/>
       </div>
     </div>
   )

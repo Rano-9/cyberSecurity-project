@@ -1,6 +1,6 @@
 export type Note = {
   id: number
-  user: number | null
+  user: string | null
   text: string
   public: boolean
 }
@@ -19,4 +19,9 @@ export type User = {
   id: number
   username: string
   settings?: UserSettings
+}
+
+export interface status {
+  status: boolean
+  message: string | null
 }

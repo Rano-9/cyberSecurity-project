@@ -3,6 +3,7 @@ import type { Note } from "../services/types"
 import { createNote, getNotes, updateNote } from "../services/notesService"
 import NoteForm from './forms/NoteForm'
 import NoteObject from "./Note"
+import { useAuthContext } from "../services/context"
 
 interface FormElements extends HTMLFormControlsCollection {
     noteInput: HTMLInputElement
@@ -17,6 +18,10 @@ const Notes = () => {
     const [notes, setNotes] = useState<Note[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
+
+    const { authState } = useAuthContext()
+
+    const user = authState.data.status == "authenticated" ? authState.data.user : null
 
     useEffect(() => {
         let isMounted = true
@@ -53,8 +58,9 @@ const Notes = () => {
         const notePublic = event.currentTarget.elements.notePublic.checked
 
         try {
-            const newNote = await createNote({ text: note, public: notePublic })
-            setNotes(prev => [...prev, newNote])
+            await createNote({ text: note, public: notePublic })
+            const fetchedNotes = await getNotes()
+            setNotes(fetchedNotes)
         }
         catch (error) {
             console.log(error)
@@ -88,10 +94,10 @@ const Notes = () => {
                     notes.length > 0 ? (
                         <ul>
                             {notes.map((note) => (
-                                !note.public ?
-                                    null
-                                    :
-                                    <NoteObject note={note} editNote={editNote}/>
+                                note.user == user?.username ?
+                                    <NoteObject note={note} editNote={editNote} /> :
+                                    !note.public ? null :
+                                    <NoteObject note={note} editNote={editNote} />
                             ))}
                         </ul>
                     ) : (

@@ -29,7 +29,7 @@ const NoteObject = ({
                     <input value={value} onChange={(element) => setValue(element.target.value)} />
                     <input type="button" onClick={() => pushButton()} value="Commit"/>
                 </p>
-                : <p>{note.text}<button onClick={() => setEdit(true)}>edit</button></p>
+                : <div className="note"><p className="note-text">{note.text}</p> <p className="note-author"> from : {note.user}<button onClick={() => setEdit(true)}>edit</button></p></div>
             }
         </li>
     )
