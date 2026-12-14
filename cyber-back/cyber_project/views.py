@@ -1,7 +1,7 @@
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 
 from rest_framework import viewsets
 from rest_framework.decorators import action, api_view, permission_classes, authentication_classes
@@ -22,6 +22,18 @@ from .serializers import (
     SettingsSerializer
 )
 
+@csrf_exempt
+def me(request: Request):
+    if not request.user or not request.user.is_authenticated:
+        return JsonResponse({"status":"anonymous"},status=200)
+    user_data = UserSerializer(request.user).data
+    return JsonResponse({"status":"authenticated","user":user_data},status=200)
+    
+def logout_user(request: Request):
+    if request.user.is_authenticated:
+        logout(request)
+    return HttpResponse(status=204)
+        
 
 @csrf_exempt
 @require_POST
@@ -41,10 +53,7 @@ def login_view(request: Request):
     # user = authenticate(username=username, password=password)
     # if user:
     #     login(request, user)
-    #     return Response({
-    #         'id': user.id,
-    #         'username': user.username
-    #     }, status=200)
+    #     return Response(status=200)
     #
 
     # Following code works with passwords stored in plain text
@@ -58,10 +67,7 @@ def login_view(request: Request):
         return JsonResponse({"error": "Invalid credentials"}, status=401)
 
     login(request, user)
-    return JsonResponse({
-        "id": user.id,
-        "username": user.username
-    }, status=200)
+    return JsonResponse({"message":"logged in"},status=200)
 
 
 
@@ -71,7 +77,7 @@ def login_view(request: Request):
 def register(request: Request):
 
     # Unsafe way to handle registrations
-    
+
     print(request.body)
     data = json.loads(request.body or "{}")
     if not User.objects.filter(username=data.get('username')).first():

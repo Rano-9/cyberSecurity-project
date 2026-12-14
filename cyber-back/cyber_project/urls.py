@@ -7,6 +7,8 @@ from .views import (
     SettingView,
     login_view,
     register,
+    me,
+    logout_user,
 )
 
 api_route = DefaultRouter()
@@ -16,6 +18,8 @@ api_route.register(r'user', UserView)
 api_route.register(r'settings', SettingView)
 
 urlpatterns = [
+    path('me/', me),
+    path('logout/',logout_user),
     path('user/<int:pk>/settings/',
          SettingView.as_view({'get': 'user_settings', 'put': 'user_settings'})),
     path('login/',login_view),

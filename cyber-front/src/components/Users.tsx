@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getUsers } from '../services/userService'
 import type { User } from '../services/types'
+import LoginForm from './forms/LoginForm'
 
 const Users = () => {
   const [users, setUsers] = useState<User[]>([])
@@ -29,7 +30,6 @@ const Users = () => {
     }
 
     loadUsers()
-    console.log("Testings")
 
     return () => {
       isMounted = false
@@ -38,22 +38,28 @@ const Users = () => {
 
   return (
     <div className='content'>
-      <h1>Users</h1>
-      {isLoading ? <p>Loading users...</p> : null}
-      {error ? <p>{error}</p> : null}
-      {!isLoading && !error ? (
-        users.length > 0 ? (
-          <ul>
-            {users.map((user) => (
-              <li key={user.id}>
-                {user.username}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No users found.</p>
-        )
-      ) : null}
+      <div className='col'>
+        <h1>Users</h1>
+        {isLoading ? <p>Loading users...</p> : null}
+        {error ? <p>{error}</p> : null}
+        {!isLoading && !error ? (
+          users.length > 0 ? (
+            <ul>
+              {users.map((user) => (
+                <li key={user.id}>
+                  {user.username}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No users found.</p>
+          )
+        ) : null}
+      </div>
+      <div className="col">
+        <h2>Actions</h2>
+        <LoginForm/>
+      </div>
     </div>
   )
 }

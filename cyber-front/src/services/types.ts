@@ -18,6 +18,5 @@ export type UserSettings = {
 export type User = {
   id: number
   username: string
-  password?: string
   settings?: UserSettings
 }

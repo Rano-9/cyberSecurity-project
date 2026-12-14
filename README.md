@@ -1,4 +1,13 @@
 # Cyber security project for HY cyber security course
+
+Following codebase includes following vulnerabilities
+
+    1. Registering doesn't hash passwords
+    2. No authentication checks on note edits
+
+
+### Running project
+
 To run project you can use docker
 
 Either run to use image from dockerhub repo. 
