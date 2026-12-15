@@ -125,11 +125,8 @@ class NoteView(viewsets.ModelViewSet):
         return Note.objects.filter(user=self.request.user)
 
     def update(self, request, *args, **kwargs):
+        
         # note = self.get_object()
-
-        print("making update")
-        print(request.user)
-
         # This code checks if user making changes is same as who made the note
         #
         # if not note.user_id != request.user.id:
