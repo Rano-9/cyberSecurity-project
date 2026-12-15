@@ -15,10 +15,13 @@ class SettingsSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
 class UserSerializer(serializers.ModelSerializer):
+    settings = SettingsSerializer(read_only=True)
+
     class Meta:
         model= User
         fields = '__all__'
-    settings = SettingsSerializer(read_only=True)
+#        read_only_fields = ["is_admin","is_active","last_login"]
+    
 
     def create(self, validated_data):
         # new create method to create a user and associated settings

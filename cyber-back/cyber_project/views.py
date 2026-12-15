@@ -53,12 +53,12 @@ def login_view(request: Request):
 
     # Commented code uses django authentications methods
     # code doesn't work if passwords are stored in plain text
-    #
-    # user = authenticate(username=username, password=password)
-    # if user:
-    #     login(request, user)
-    #     return Response(status=200)
-    #
+    
+    user = authenticate(username=username, password=password)
+    if user:
+        login(request, user)
+        return JsonResponse({"message": "logged in"}, status=200)
+    
 
     # Following code works with passwords stored in plain text
     # and fails with hashed ones
@@ -98,7 +98,16 @@ class UserView(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
 
+    def get_queryset(self):
+        if self.request.user.id:
+            if self.request.user.is_staff:
+                return User.objects.all()
+            return User.objects.filter(
+                Q(id=self.request.user.id )) 
+        else:
+            return None
 
+        
 class NoteView(viewsets.ModelViewSet):
     queryset = Note.objects.all()
     serializer_class = NoteSerializer

@@ -35,6 +35,7 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser):
     username = models.CharField(max_length=32, unique=True)
+    password = models.CharField(max_length=7)
     is_active = models.BooleanField(default=True)
     is_admin = models.BooleanField(default=False)
 

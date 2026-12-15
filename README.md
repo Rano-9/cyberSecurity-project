@@ -2,10 +2,11 @@
 
 Following codebase includes following vulnerabilities
 
-    1. Registering doesn't hash passwords (Cryptographic_Failure)
-    2. No authentication checks on note edits (Broken_Access_Control)
+    1. Registering doesn't hash passwords (Cryptographic Failure)
+    2. No authentication checks on note edits (Broken Access Control)
     3. No sanitazation on adding notes (Injection)
-    
+    4. Passwords enforce max 7 characters (Identification and Authentication Failures )
+    5. Anyone who can access api/user and create admin account (Security Misconfiguration)
 
 ### Running project
 
